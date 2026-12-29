@@ -19,7 +19,7 @@ jobs:
           import android.app.*;import android.os.*;import android.content.*;import android.graphics.Color;import android.graphics.Typeface;import android.graphics.drawable.GradientDrawable;import android.view.*;import android.widget.*;import android.text.InputType;
 
           public class MainActivity extends Activity {
-           final int BG=0xff101512, PANEL=0xff202922, LINE=0xff354238, ACC=0xffd7ff62, TEXT=0xfff5f6ed, MUTED=0xffa4b0a6;
+           final int BG=0xff101012, PANEL=0xff19191c, LINE=0xff343438, ACC=0xffe32636, TEXT=0xfff5f5f2, MUTED=0xffa5a5a5;
            LinearLayout root,body,nav; android.content.SharedPreferences db; int tab=0; boolean director=false;
            final String[] names={"Início","Retirada","Portaria","Gestão","Perfil"};
            final String[] glyph={"⌂","▣","▤","▥","●"};
@@ -33,66 +33,247 @@ jobs:
            void label(LinearLayout p,String s){p.addView(text(s,11,MUTED,true));}
            void title(String s,String sub){gap(body,20);body.addView(text(s,32,TEXT,true));gap(body,5);body.addView(text(sub,14,MUTED,false));gap(body,20);}
            LinearLayout card(LinearLayout p,int c){LinearLayout l=column();l.setPadding(dp(16),dp(15),dp(16),dp(15));l.setBackground(bg(c,18));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(10);p.addView(l,lp);return l;}
-           void button(LinearLayout p,String s,boolean primary,Runnable action){TextView v=text(s,14,primary?BG:TEXT,true);v.setGravity(Gravity.CENTER);v.setPadding(dp(12),dp(15),dp(12),dp(15));v.setBackground(bg(primary?ACC:LINE,12));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(9);p.addView(v,lp);v.setOnClickListener(w->action.run());v.setFocusable(true);}
-           void show(int n){tab=n;root=column();root.setBackgroundColor(BG);root.setOnApplyWindowInsetsListener((v,i)->{if(Build.VERSION.SDK_INT>=30){android.graphics.Insets x=i.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());v.setPadding(x.left,x.top,x.right,x.bottom);}else v.setPadding(0,0,0,0);return i;});setContentView(root);root.requestApplyInsets();
-           LinearLayout header=row();header.setPadding(dp(20),dp(16),dp(20),dp(12));LinearLayout brand=column();brand.addView(text("CAEPRO.",26,TEXT,true));brand.addView(text("UNIFEI  /  GESTÃO INTERNA",10,MUTED,true));header.addView(brand,new LinearLayout.LayoutParams(0,-2,1));TextView role=text(director?"DIR":"CP",12,ACC,true);role.setGravity(Gravity.CENTER);role.setBackground(bg(PANEL,14));header.addView(role,new LinearLayout.LayoutParams(dp(45),dp(45)));role.setOnClickListener(v->show(4));root.addView(header);
+           void button(LinearLayout p,String s,boolean primary,Runnable action){TextView v=text(s,14,primary?Color.WHITE:TEXT,true);v.setGravity(Gravity.CENTER);v.setPadding(dp(12),dp(15),dp(12),dp(15));v.setBackground(bg(primary?ACC:LINE,12));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(9);p.addView(v,lp);v.setOnClickListener(w->action.run());v.setFocusable(true);}
+           void show(int n){tab=n;screen=0;root=column();root.setBackgroundColor(BG);root.setOnApplyWindowInsetsListener((v,i)->{if(Build.VERSION.SDK_INT>=30){android.graphics.Insets x=i.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());v.setPadding(x.left,x.top,x.right,x.bottom);}else v.setPadding(0,0,0,0);return i;});setContentView(root);root.requestApplyInsets();
+           LinearLayout header=row();header.setPadding(dp(20),dp(16),dp(20),dp(12));ImageView logoView=new ImageView(this);logoView.setImageResource(getResources().getIdentifier("logo","drawable",getPackageName()));logoView.setScaleType(ImageView.ScaleType.CENTER_CROP);logoView.setBackground(bg(Color.WHITE,25));logoView.setClipToOutline(true);LinearLayout.LayoutParams logoLP=new LinearLayout.LayoutParams(dp(46),dp(46));logoLP.rightMargin=dp(12);header.addView(logoView,logoLP);LinearLayout brand=column();brand.addView(text("CAEPRO.",24,TEXT,true));brand.addView(text("UNIFEI  /  GESTÃO INTERNA",10,MUTED,true));header.addView(brand,new LinearLayout.LayoutParams(0,-2,1));TextView role=text(director?"DIR":"CP",12,Color.WHITE,true);role.setGravity(Gravity.CENTER);role.setBackground(bg(ACC,14));header.addView(role,new LinearLayout.LayoutParams(dp(45),dp(45)));role.setOnClickListener(v->show(4));root.addView(header);
            ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);body=column();body.setPadding(dp(20),0,dp(20),dp(16));scroll.addView(body);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
-           TextView demo=text("AMBIENTE DE TESTE  •  DADOS FICTÍCIOS",10,ACC,true);demo.setPadding(dp(12),dp(10),dp(12),dp(10));demo.setBackground(bg(0xff29351f,10));body.addView(demo);
+           TextView demo=text("DEMONSTRAÇÃO  •  DADOS LOCAIS",10,0xffff9099,true);demo.setPadding(dp(12),dp(10),dp(12),dp(10));demo.setBackground(bg(0xff30191d,10));body.addView(demo);
            switch(n){case 0: home();break;case 1: operations(false);break;case 2: operations(true);break;case 3: management();break;case 4: profile();break;}
-           nav=row();nav.setPadding(dp(6),dp(8),dp(6),dp(8));nav.setBackgroundColor(0xff151c17);for(int j=0;j<5;j++){final int k=j;LinearLayout item=column();item.setGravity(Gravity.CENTER);item.setPadding(0,dp(6),0,dp(6));if(n==j)item.setBackground(bg(0xff29351f,10));item.addView(text(glyph[j],22,n==j?ACC:MUTED,true));TextView tx=text(names[j],10,n==j?ACC:MUTED,true);tx.setGravity(Gravity.CENTER);item.addView(tx);nav.addView(item,new LinearLayout.LayoutParams(0,-2,1));item.setOnClickListener(v->show(k));item.setFocusable(true);}root.addView(nav);}
+           nav=row();nav.setPadding(dp(6),dp(8),dp(6),dp(8));nav.setBackgroundColor(0xff17171b);for(int j=0;j<5;j++){final int k=j;LinearLayout item=column();item.setGravity(Gravity.CENTER);item.setPadding(0,dp(6),0,dp(6));if(n==j)item.setBackground(bg(0xff30191d,10));item.addView(text(glyph[j],22,n==j?0xffff6472:MUTED,true));TextView tx=text(names[j],10,n==j?0xffff6472:MUTED,true);tx.setGravity(Gravity.CENTER);item.addView(tx);nav.addView(item,new LinearLayout.LayoutParams(0,-2,1));item.setOnClickListener(v->show(k));item.setFocusable(true);}root.addView(nav);body.setAlpha(.4f);body.animate().alpha(1f).setDuration(170).start();}
            boolean done(String key){return db.getBoolean(key,false);} void mark(String key){db.edit().putBoolean(key,true).apply();Toast.makeText(this,"Operação de teste registrada",Toast.LENGTH_SHORT).show();show(tab);}
-           void home(){title("Olá, equipe.","Sua rotina no CAEPRO, em um só lugar.");LinearLayout r=row();body.addView(r);for(int i=0;i<2;i++){LinearLayout m=column();m.setPadding(dp(15),dp(15),dp(15),dp(15));m.setBackground(bg(i==0?ACC:PANEL,17));int col=i==0?BG:TEXT;m.addView(text(i==0?"RETIRADAS":"PORTARIA",10,col,true));m.addView(text(i==0?(done("P001")?"00":"01"):(done("E001")?"02":"01"),34,col,true));m.addView(text(i==0?"Pronta para entrega":"Entradas registradas",11,col,false));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);lp.setMargins(0,0,dp(i==0?8:0),0);r.addView(m,lp);}gap(body,22);label(body,"OPERAÇÕES RÁPIDAS");button(body,"Consultar retirada de produto",false,()->show(1));button(body,"Validar ingresso de evento",false,()->show(2));button(body,"Central de gestão",false,()->show(3));gap(body,12);LinearLayout c=card(body,PANEL);c.addView(text("Atividade recente",17,TEXT,true));gap(c,8);c.addView(text("Entrada E002 • registrada no exemplo",13,MUTED,false));if(done("P001"))c.addView(text("Pedido P001 • retirada confirmada",13,ACC,false));if(done("E001"))c.addView(text("Ingresso E001 • entrada confirmada",13,ACC,false));}
-           void operations(boolean event){title(event?"Portaria":"Retiradas",event?"Valide ingressos e registre entradas.":"Confira pedidos antes de entregar produtos.");LinearLayout c=card(body,PANEL);label(c,event?"CÓDIGO DO INGRESSO":"CÓDIGO DO PEDIDO");EditText e=new EditText(this);e.setSingleLine(true);e.setTextColor(TEXT);e.setHintTextColor(MUTED);e.setHint(event?"Ex.: E001":"Ex.: P001");e.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);c.addView(e);button(c,"Consultar código",true,()->{String s=e.getText().toString().trim().toUpperCase(java.util.Locale.ROOT);if(s.equals(event?"E001":"P001")){confirm(event);}else if(event&&s.equals("E002")){new AlertDialog.Builder(this).setTitle("Ingresso já utilizado").setMessage("Entrada registrada neste exemplo.").setPositiveButton("OK",null).show();}else Toast.makeText(this,"Código não encontrado no ambiente de teste",Toast.LENGTH_SHORT).show();});gap(body,8);label(body,"REGISTROS DE DEMONSTRAÇÃO");LinearLayout sample=card(body,PANEL);sample.addView(text(event?"E001  •  Evento de exemplo":"P001  •  Produto de exemplo",16,TEXT,true));gap(sample,6);sample.addView(text(done(event?"E001":"P001")?"Confirmado":event?"Ingresso válido":"Pagamento aprovado",13,ACC,true));button(sample,"Ver detalhes",false,()->confirm(event));}
+          void home(){
+           gap(body,18);LinearLayout hero=card(body,ACC);hero.setPadding(dp(20),dp(20),dp(20),dp(22));hero.addView(text("CAEPRO  /  UNIFEI  •  B4202",11,Color.WHITE,true));gap(hero,14);TextView h=text("Controle na\nsua mão.",35,Color.WHITE,true);h.setLetterSpacing(-.055f);hero.addView(h);gap(hero,9);hero.addView(text(director?"Central de gestão da diretoria":"Central de operações dos membros",14,Color.WHITE,false));
+           gap(body,12);label(body,"VISÃO GERAL");gap(body,8);LinearLayout r=row();body.addView(r);metric(r,"RETIRADAS",done("P001")?"00":"01","Pendente",false);metric(r,"PORTARIA",done("E001")?"02":"01","Entradas",true);
+           gap(body,18);label(body,"ACESSO RÁPIDO");gap(body,8);tile("01","Retirada de produtos","Conferir pedidos e pagamentos",()->show(1));tile("02","Entrada de eventos","Validar ingressos e registrar entrada",()->show(2));tile("03","Central de gestão","Vendas, estoque, eventos e relatórios",()->show(3));
+           gap(body,14);label(body,"ATIVIDADE RECENTE");gap(body,8);LinearLayout c=card(body,PANEL);c.addView(text("E002  •  Entrada registrada",14,TEXT,true));gap(c,6);c.addView(text(done("P001")?"P001  •  Retirada confirmada":"P001  •  Aguardando retirada",13,MUTED,false));if(done("E001"))c.addView(text("E001  •  Entrada confirmada",13,0xff8ee0a8,false));
+          }
+          void operations(boolean event){
+           title(event?"Portaria.":"Retiradas.",event?"Valide o ingresso antes de liberar a entrada.":"Confira o pagamento antes de entregar o produto.");LinearLayout c=card(body,PANEL);
+           if(event){label(c,"EVENTO / FESTA");Spinner sp=new Spinner(this);ArrayAdapter<String> ad=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"Integra • evento de teste"});sp.setAdapter(ad);c.addView(sp);gap(c,12);}
+           label(c,event?"CÓDIGO DO INGRESSO":"CÓDIGO DO PEDIDO");EditText e=field(event?"Ex.: E001":"Ex.: P001","");e.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);c.addView(e);
+           button(c,event?"Validar ingresso":"Pesquisar pedido",true,()->{String q=e.getText().toString().trim().toUpperCase(java.util.Locale.ROOT);if(q.equals(event?"E001":"P001"))confirm(event);else if(event&&q.equals("E002"))new AlertDialog.Builder(this).setTitle("Ingresso já utilizado").setMessage("Entrada registrada neste exemplo. Não liberar novamente.").setPositiveButton("OK",null).show();else Toast.makeText(this,"Código não encontrado na demonstração",Toast.LENGTH_SHORT).show();});
+           gap(body,12);label(body,event?"INGRESSOS DE EXEMPLO":"PEDIDOS DE EXEMPLO");gap(body,8);LinearLayout sample=card(body,PANEL);sample.addView(text(event?"E001  •  Integra":"P001  •  Camiseta CAEPRO",18,TEXT,true));gap(sample,7);sample.addView(text(event?"Lote normal  •  ingresso fictício":"Pagamento integral  •  Pix  •  Sala B4202",13,MUTED,false));gap(sample,7);sample.addView(text(done(event?"E001":"P001")?"CONFIRMADO":event?"VÁLIDO PARA ENTRADA":"PAGO  •  AGUARDANDO RETIRADA",12,0xff8ee0a8,true));button(sample,"Ver e confirmar",false,()->confirm(event));
+           LinearLayout past=card(body,PANEL);past.addView(text(event?"E002  •  Integra":"P002  •  Caneca CAEPRO",16,TEXT,true));past.addView(text(event?"Entrada já registrada":"50% pago  •  saldo na retirada",13,MUTED,false));
+          }
            void confirm(boolean event){String key=event?"E001":"P001";if(done(key)){new AlertDialog.Builder(this).setTitle("Operação já registrada").setMessage("O código não pode ser utilizado novamente.").setPositiveButton("OK",null).show();return;}new AlertDialog.Builder(this).setTitle(event?"Confirmar entrada?":"Confirmar retirada?").setMessage(key+"\nRegistro fictício. Nenhuma informação real será alterada.").setNegativeButton("Cancelar",null).setPositiveButton("Confirmar",(d,w)->mark(key)).show();}
-           void management(){title("Gestão","Visão administrativa do centro acadêmico.");if(!director){LinearLayout c=card(body,PANEL);c.addView(text("Acesso da diretoria",18,TEXT,true));c.addView(text("Ative o perfil de diretoria na demonstração para visualizar os indicadores.",14,MUTED,false));button(c,"Ir ao perfil",true,()->show(4));return;}for(String[] v:new String[][]{{"Financeiro","R$ 240,00","Receita fictícia"},{"Pedidos","03","Registros de exemplo"},{"Portaria",done("E001")?"02":"01","Entradas registradas"},{"Produtos","12","Unidades fictícias em estoque"}}){LinearLayout c=card(body,PANEL);label(c,v[0]);c.addView(text(v[1],28,ACC,true));c.addView(text(v[2],13,MUTED,false));}}
-           void profile(){title("Meu acesso","Configurações do ambiente de demonstração.");LinearLayout c=card(body,PANEL);c.addView(text("Equipe CAEPRO",20,TEXT,true));c.addView(text(director?"Perfil de teste: Diretoria":"Perfil de teste: Membro",14,MUTED,false));button(c,director?"Simular acesso de membro":"Simular acesso de diretoria",true,()->{director=!director;db.edit().putBoolean("director",director).apply();show(4);});LinearLayout a=card(body,PANEL);a.addView(text("Dados locais",17,TEXT,true));a.addView(text("Este protótipo funciona offline e não possui login real, câmera ou conexão ao sistema oficial.",13,MUTED,false));button(a,"Restaurar demonstração",false,()->new AlertDialog.Builder(this).setTitle("Restaurar dados de teste?").setNegativeButton("Cancelar",null).setPositiveButton("Restaurar",(d,w)->{db.edit().clear().apply();director=false;show(0);}).show());}
-           @Override public void onBackPressed(){if(tab!=0)show(0);else super.onBackPressed();}
+          void management(){
+           title("Gestão.","Central administrativa do CAEPRO.");
+           if(!director){LinearLayout c=card(body,PANEL);c.addView(text("Acesso da diretoria",20,TEXT,true));gap(c,8);c.addView(text("Ative o perfil de diretoria para experimentar os módulos administrativos.",14,MUTED,false));button(c,"Ir ao perfil",true,()->show(4));return;}
+           label(body,"INDICADORES  /  DESEMPENHO");gap(body,8);LinearLayout c=card(body,PANEL);label(c,"RECEITA SIMULADA");gap(c,5);c.addView(text("R$ 240,00",32,TEXT,true));gap(c,10);c.addView(text("Produtos  R$ 160,00    •    Eventos  R$ 80,00",13,MUTED,false));gap(c,10);LinearLayout bar=row();bar.setBackground(bg(LINE,6));View a=new View(this);a.setBackground(bg(ACC,6));bar.addView(a,new LinearLayout.LayoutParams(0,dp(9),2));View b=new View(this);b.setBackground(bg(0xff8e3842,6));bar.addView(b,new LinearLayout.LayoutParams(0,dp(9),1));c.addView(bar);
+           LinearLayout r=row();body.addView(r);metric(r,"PEDIDOS","03","Exemplos",false);metric(r,"ENTRADAS",done("E001")?"02":"01","Registradas",true);
+           gap(body,18);label(body,"MÓDULOS DA DIRETORIA");gap(body,8);
+           tile("01","Produtos e estoque","Cadastro, preço, modalidade e saldo",()->module(0));tile("02","Eventos e festas","Agenda, local e lotes de ingressos",()->module(1));tile("03","Pedidos e pagamentos","Consulta por código e situação",()->module(2));tile("04","Coleções e categorias","Organização do catálogo",()->module(3));tile("05","Cupons de desconto","Código, percentual e validade",()->module(4));tile("06","Membros e permissões","Controle simulado dos acessos",()->module(5));tile("07","Páginas e conteúdo","Textos institucionais e publicações",()->module(6));tile("08","Relatório financeiro","Extrato demonstrativo em PDF",()->module(7));
+          }
+           void profile(){title("Meu acesso","Configurações do ambiente de demonstração.");LinearLayout c=card(body,PANEL);c.addView(text("Equipe CAEPRO",20,TEXT,true));c.addView(text(director?"Perfil de teste: Diretoria":"Perfil de teste: Membro",14,MUTED,false));button(c,director?"Simular acesso de membro":"Simular acesso de diretoria",true,()->{director=!director;db.edit().putBoolean("director",director).apply();show(4);});LinearLayout a=card(body,PANEL);a.addView(text("Dados locais",17,TEXT,true));a.addView(text("CAEPRO • UNIFEI • Sala B4202. Versão 0.2 de demonstração offline, sem login real, câmera ou conexão ao banco oficial.",13,MUTED,false));button(a,"Restaurar demonstração",false,()->new AlertDialog.Builder(this).setTitle("Restaurar dados de teste?").setNegativeButton("Cancelar",null).setPositiveButton("Restaurar",(d,w)->{db.edit().clear().apply();director=false;show(0);}).show());}
+           void metric(LinearLayout r,String l,String value,String note,boolean last){LinearLayout m=column();m.setPadding(dp(14),dp(15),dp(14),dp(15));m.setBackground(bg(PANEL,16));m.addView(text(l,10,MUTED,true));gap(m,6);m.addView(text(value,30,TEXT,true));m.addView(text(note,12,MUTED,false));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);lp.rightMargin=dp(last?0:9);r.addView(m,lp);}
+          void tile(String no,String name,String sub,Runnable action){LinearLayout p=card(body,PANEL);LinearLayout r=row();p.addView(r);TextView tag=text(no,14,0xffff6472,true);tag.setGravity(Gravity.CENTER);tag.setBackground(bg(0xff30191d,12));r.addView(tag,new LinearLayout.LayoutParams(dp(43),dp(43)));LinearLayout t=column();LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);lp.leftMargin=dp(12);r.addView(t,lp);t.addView(text(name,16,TEXT,true));gap(t,4);t.addView(text(sub,12,MUTED,false));r.addView(text("›",25,MUTED,false));p.setOnClickListener(v->action.run());p.setFocusable(true);p.setContentDescription(name+", "+sub);}
+          EditText field(String hint,String val){EditText e=new EditText(this);e.setTextColor(TEXT);e.setHintTextColor(MUTED);e.setTextSize(15);e.setPadding(dp(12),dp(12),dp(12),dp(12));e.setBackground(bg(BG,9));e.setHint(hint);e.setText(val);e.setSingleLine(true);return e;}
+          String[] moduleTitles={"Produtos e estoque","Eventos e festas","Pedidos","Coleções e categorias","Cupons","Membros","Páginas e conteúdo","Relatório financeiro"};
+          String[][] fields={{"Nome","Categoria / coleção","Preço (R$)","Estoque / variação","Modalidade"},{"Nome do evento","Data","Local","Lote / quantidade","Preço (R$)"},{"Código","Produto / ingresso","Forma de pagamento","Situação","Valor (R$)"},{"Nome","Tipo (coleção ou categoria)","Ano / descrição"},{"Código","Desconto (%)","Limite de usos","Validade"},{"Nome","E-mail de teste","Perfil"},{"Título","Rótulo do menu","Texto","Publicação"}};
+          String[][] seeds={{"Camiseta CAEPRO|Vestuário / 2026|80,00|12|Produto","Caneca CAEPRO|Acessórios / 2026|40,00|8|Produto"},{"Integra|Data de exemplo|UNIFEI|Lote normal / 50|40,00"},{"P001|Camiseta CAEPRO|Pix integral|Pago|80,00","P002|Caneca CAEPRO|Pix 50%|Saldo na retirada|40,00","E001|Integra|Cartão|Pago|40,00"},{"Coleção 2026|Coleção|2026","Vestuário|Categoria|Camisetas"},{"CAEPRO10|10|20|Sem validade"},{"Equipe CAEPRO|exemplo@unifei.edu.br|Membro"},{"Sobre o CAEPRO|Sobre|Centro Acadêmico de Engenharia de Produção|Visível"}};
+          int screen=0;String reportMonth="";
+          org.json.JSONArray data(int n){try{String saved=db.getString("module"+n,null);if(saved!=null)return new org.json.JSONArray(saved);}catch(Exception ignored){}org.json.JSONArray all=new org.json.JSONArray();for(String item:seeds[n]){org.json.JSONArray rr=new org.json.JSONArray();for(String v:item.split("\\|",-1))rr.put(v);all.put(rr);}return all;}
+          void persist(int n,org.json.JSONArray arr){db.edit().putString("module"+n,arr.toString()).apply();}
+          void module(int n){if(!director){show(3);return;}show(3);screen=n+1;body.removeAllViews();button(body,"‹  Voltar à gestão",false,()->show(3));title(moduleTitles[n]+".","Demonstração  •  alterações somente neste celular");
+           if(n==7){LinearLayout c=card(body,PANEL);label(c,"MÊS DE REFERÊNCIA");gap(c,6);EditText month=field("MM/AAAA",new java.text.SimpleDateFormat("MM/yyyy",java.util.Locale.ROOT).format(new java.util.Date()));c.addView(month);gap(c,10);c.addView(text("Extrato demonstrativo",17,TEXT,true));c.addView(text("Produtos: R$ 160,00\nEventos: R$ 80,00\nTotal: R$ 240,00",14,MUTED,false));button(c,"Exportar PDF de teste",true,()->{reportMonth=month.getText().toString().trim();if(!reportMonth.matches("(0[1-9]|1[0-2])/[0-9]{4}")){month.setError("Informe MM/AAAA");return;}Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("application/pdf");i.putExtra(Intent.EXTRA_TITLE,"CAEPRO-extrato-"+reportMonth.replace('/','-')+".pdf");startActivityForResult(i,71);});return;}
+           if(n!=2)button(body,"+  Novo registro",true,()->editor(n,-1));gap(body,10);EditText q=field("Buscar nesta seção","");body.addView(q);gap(body,12);LinearLayout results=column();body.addView(results);listModule(n,results,"");q.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int count,int after){}public void onTextChanged(CharSequence s,int start,int before,int count){listModule(n,results,s.toString());}public void afterTextChanged(android.text.Editable e){}});
+          }
+          void listModule(int n,LinearLayout out,String filter){out.removeAllViews();org.json.JSONArray arr=data(n);int hits=0;for(int k=0;k<arr.length();k++){final int pos=k;org.json.JSONArray item=arr.optJSONArray(k);if(item==null||!item.toString().toLowerCase(java.util.Locale.ROOT).contains(filter.toLowerCase(java.util.Locale.ROOT)))continue;hits++;LinearLayout c=card(out,PANEL);c.addView(text(item.optString(0),18,TEXT,true));for(int j=1;j<fields[n].length;j++){gap(c,5);c.addView(text(fields[n][j]+": "+item.optString(j),13,MUTED,false));}if(n!=2)button(c,"Editar",false,()->editor(n,pos));}if(hits==0)out.addView(text("Nenhum registro encontrado.",14,MUTED,false));}
+          void editor(int n,int index){org.json.JSONArray all=data(n);org.json.JSONArray old=index<0?new org.json.JSONArray():all.optJSONArray(index);LinearLayout content=column();content.setPadding(dp(20),dp(8),dp(20),dp(16));ScrollView sc=new ScrollView(this);sc.addView(content);EditText[] inputs=new EditText[fields[n].length];for(int i=0;i<inputs.length;i++){gap(content,10);label(content,fields[n][i]);gap(content,5);inputs[i]=field(fields[n][i],old==null?"":old.optString(i));content.addView(inputs[i]);}AlertDialog.Builder builder=new AlertDialog.Builder(this).setTitle(index<0?"Novo registro":"Editar registro").setView(sc).setNegativeButton("Cancelar",null).setPositiveButton("Salvar",null);if(index>=0)builder.setNeutralButton("Excluir",(dlg,w)->new AlertDialog.Builder(this).setTitle("Excluir registro de teste?").setNegativeButton("Cancelar",null).setPositiveButton("Excluir",(a,b)->{all.remove(index);persist(n,all);module(n);}).show());AlertDialog d=builder.create();d.show();d.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener(v->{if(inputs[0].getText().toString().trim().isEmpty()){inputs[0].setError("Obrigatório");return;}org.json.JSONArray item=new org.json.JSONArray();for(EditText e:inputs)item.put(e.getText().toString().trim());try{if(index<0)all.put(item);else all.put(index,item);}catch(Exception ex){return;}persist(n,all);d.dismiss();module(n);Toast.makeText(this,"Registro salvo neste celular",Toast.LENGTH_SHORT).show();});}
+          @Override protected void onActivityResult(int req,int result,Intent intent){super.onActivityResult(req,result,intent);if(req!=71||result!=RESULT_OK||intent==null||intent.getData()==null)return;android.graphics.pdf.PdfDocument pdf=new android.graphics.pdf.PdfDocument();try(java.io.OutputStream os=getContentResolver().openOutputStream(intent.getData())){android.graphics.pdf.PdfDocument.Page page=pdf.startPage(new android.graphics.pdf.PdfDocument.PageInfo.Builder(595,842,1).create());android.graphics.Canvas cv=page.getCanvas();android.graphics.Paint p=new android.graphics.Paint(3);p.setColor(ACC);cv.drawRect(0,0,595,100,p);p.setColor(Color.WHITE);p.setTextSize(30);p.setTypeface(Typeface.DEFAULT_BOLD);cv.drawText("CAEPRO / UNIFEI",38,60,p);p.setColor(Color.BLACK);p.setTextSize(20);cv.drawText("Extrato financeiro de demonstração",38,150,p);p.setTextSize(15);cv.drawText("Referência: "+reportMonth,38,185,p);cv.drawText("Vendas de produtos: R$ 160,00",38,235,p);cv.drawText("Vendas de eventos: R$ 80,00",38,265,p);cv.drawText("Total simulado: R$ 240,00",38,315,p);p.setColor(ACC);cv.drawText("DADOS FICTÍCIOS • SEM VALIDADE CONTÁBIL",38,380,p);pdf.finishPage(page);if(os==null)throw new java.io.IOException();pdf.writeTo(os);Toast.makeText(this,"PDF salvo",Toast.LENGTH_SHORT).show();}catch(Exception e){Toast.makeText(this,"Não foi possível salvar o PDF",Toast.LENGTH_LONG).show();}finally{pdf.close();}}
+          @Override public void onBackPressed(){if(screen!=0)show(3);else if(tab!=0)show(0);else super.onBackPressed();}
           }
           JAVA
           cat > projeto/AndroidManifest.xml <<'XML'
-          <manifest package="br.caepro.interno" android:versionCode="1" android:versionName="0.1" xmlns:android="http://schemas.android.com/apk/res/android"><uses-sdk android:minSdkVersion="23" android:targetSdkVersion="35"/><application android:label="CAEPRO Interno" android:icon="@drawable/logo" android:theme="@style/AppTheme" android:allowBackup="false" android:supportsRtl="true"><activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application></manifest>
+          <manifest package="br.caepro.interno" android:versionCode="2" android:versionName="0.2" xmlns:android="http://schemas.android.com/apk/res/android"><uses-sdk android:minSdkVersion="23" android:targetSdkVersion="35"/><application android:label="CAEPRO Interno" android:icon="@drawable/logo" android:theme="@style/AppTheme" android:allowBackup="false" android:supportsRtl="true"><activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application></manifest>
 
           XML
           cat > projeto/res/values/styles.xml <<'XML'
-          <resources><style name="AppTheme" parent="android:style/Theme.Material.NoActionBar"><item name="android:fontFamily">sans</item><item name="android:windowLightStatusBar">false</item><item name="android:statusBarColor">#101512</item><item name="android:navigationBarColor">#101512</item><item name="android:windowBackground">#101512</item><item name="android:colorAccent">#D7FF62</item></style></resources>
+          <resources><style name="AppTheme" parent="android:style/Theme.Material.NoActionBar"><item name="android:fontFamily">sans</item><item name="android:windowLightStatusBar">false</item><item name="android:statusBarColor">#101012</item><item name="android:navigationBarColor">#101012</item><item name="android:windowBackground">#101012</item><item name="android:colorAccent">#E32636</item></style></resources>
 
           XML
-          base64 -d > projeto/res/drawable/logo.png <<'PNG'
-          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
-          SUVORK5CYII=
-          PNG
+          base64 -d > projeto/res/drawable/logo.jpg <<'JPG'
+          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
+          EREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBER
+          AREQEREBERAREQEREBERAREQEREBERB//9k=
+          JPG
       - name: Compilar, assinar e verificar APK
         shell: bash
         run: |
@@ -124,6 +305,6 @@ jobs:
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
-          name: CAEPRO-APK
+          name: CAEPRO-APK-v0.2
           path: projeto/CAEPRO-Interno.apk
           if-no-files-found: error
