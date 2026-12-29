@@ -108,7 +108,7 @@ jobs:
           "$BT/aapt2" compile --dir res -o recursos.zip
           "$BT/aapt2" link -I "$JAR" --manifest AndroidManifest.xml -o base.apk recursos.zip
           printf '\n--- Java ---\n'
-          javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$JAR" -d classes src/br/caepro/interno/MainActivity.java
+          javac -encoding UTF-8 --release 8 -classpath "$JAR" -d classes src/br/caepro/interno/MainActivity.java
           jar cf classes.jar -C classes .
           printf '\n--- DEX ---\n'
           "$BT/d8" --min-api 23 --lib "$JAR" --output dex classes.jar
