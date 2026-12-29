@@ -1,0 +1,129 @@
+name: CAEPRO - APK nativo
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Criar projeto Android nativo
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p projeto/src/br/caepro/interno projeto/res/drawable projeto/res/values
+          cat > projeto/src/br/caepro/interno/MainActivity.java <<'JAVA'
+          package br.caepro.interno;
+          import android.app.*;import android.os.*;import android.content.*;import android.graphics.Color;import android.graphics.Typeface;import android.graphics.drawable.GradientDrawable;import android.view.*;import android.widget.*;import android.text.InputType;
+
+          public class MainActivity extends Activity {
+           final int BG=0xff101512, PANEL=0xff202922, LINE=0xff354238, ACC=0xffd7ff62, TEXT=0xfff5f6ed, MUTED=0xffa4b0a6;
+           LinearLayout root,body,nav; android.content.SharedPreferences db; int tab=0; boolean director=false;
+           final String[] names={"Início","Retirada","Portaria","Gestão","Perfil"};
+           final String[] glyph={"⌂","▣","▤","▥","●"};
+           @Override public void onCreate(Bundle b){super.onCreate(b);db=getSharedPreferences("demo",MODE_PRIVATE);director=db.getBoolean("director",false);show(0);}
+           int dp(float n){return (int)(n*getResources().getDisplayMetrics().density+.5f);}
+           GradientDrawable bg(int c,int r){GradientDrawable d=new GradientDrawable();d.setColor(c);d.setCornerRadius(dp(r));return d;}
+           LinearLayout column(){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);return l;}
+           LinearLayout row(){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.HORIZONTAL);l.setGravity(Gravity.CENTER_VERTICAL);return l;}
+           TextView text(String s,int size,int c,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(c);if(bold)t.setTypeface(Typeface.create("sans-serif",Typeface.BOLD));return t;}
+           void gap(LinearLayout p,int h){View v=new View(this);p.addView(v,new LinearLayout.LayoutParams(1,dp(h)));}
+           void label(LinearLayout p,String s){p.addView(text(s,11,MUTED,true));}
+           void title(String s,String sub){gap(body,20);body.addView(text(s,32,TEXT,true));gap(body,5);body.addView(text(sub,14,MUTED,false));gap(body,20);}
+           LinearLayout card(LinearLayout p,int c){LinearLayout l=column();l.setPadding(dp(16),dp(15),dp(16),dp(15));l.setBackground(bg(c,18));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(10);p.addView(l,lp);return l;}
+           void button(LinearLayout p,String s,boolean primary,Runnable action){TextView v=text(s,14,primary?BG:TEXT,true);v.setGravity(Gravity.CENTER);v.setPadding(dp(12),dp(15),dp(12),dp(15));v.setBackground(bg(primary?ACC:LINE,12));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(9);p.addView(v,lp);v.setOnClickListener(w->action.run());v.setFocusable(true);}
+           void show(int n){tab=n;root=column();root.setBackgroundColor(BG);root.setOnApplyWindowInsetsListener((v,i)->{if(Build.VERSION.SDK_INT>=30){android.graphics.Insets x=i.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());v.setPadding(x.left,x.top,x.right,x.bottom);}else v.setPadding(0,0,0,0);return i;});setContentView(root);root.requestApplyInsets();
+           LinearLayout header=row();header.setPadding(dp(20),dp(16),dp(20),dp(12));LinearLayout brand=column();brand.addView(text("CAEPRO.",26,TEXT,true));brand.addView(text("UNIFEI  /  GESTÃO INTERNA",10,MUTED,true));header.addView(brand,new LinearLayout.LayoutParams(0,-2,1));TextView role=text(director?"DIR":"CP",12,ACC,true);role.setGravity(Gravity.CENTER);role.setBackground(bg(PANEL,14));header.addView(role,new LinearLayout.LayoutParams(dp(45),dp(45)));role.setOnClickListener(v->show(4));root.addView(header);
+           ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);body=column();body.setPadding(dp(20),0,dp(20),dp(16));scroll.addView(body);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
+           TextView demo=text("AMBIENTE DE TESTE  •  DADOS FICTÍCIOS",10,ACC,true);demo.setPadding(dp(12),dp(10),dp(12),dp(10));demo.setBackground(bg(0xff29351f,10));body.addView(demo);
+           switch(n){case 0: home();break;case 1: operations(false);break;case 2: operations(true);break;case 3: management();break;case 4: profile();break;}
+           nav=row();nav.setPadding(dp(6),dp(8),dp(6),dp(8));nav.setBackgroundColor(0xff151c17);for(int j=0;j<5;j++){final int k=j;LinearLayout item=column();item.setGravity(Gravity.CENTER);item.setPadding(0,dp(6),0,dp(6));if(n==j)item.setBackground(bg(0xff29351f,10));item.addView(text(glyph[j],22,n==j?ACC:MUTED,true));TextView tx=text(names[j],10,n==j?ACC:MUTED,true);tx.setGravity(Gravity.CENTER);item.addView(tx);nav.addView(item,new LinearLayout.LayoutParams(0,-2,1));item.setOnClickListener(v->show(k));item.setFocusable(true);}root.addView(nav);}
+           boolean done(String key){return db.getBoolean(key,false);} void mark(String key){db.edit().putBoolean(key,true).apply();Toast.makeText(this,"Operação de teste registrada",Toast.LENGTH_SHORT).show();show(tab);}
+           void home(){title("Olá, equipe.","Sua rotina no CAEPRO, em um só lugar.");LinearLayout r=row();body.addView(r);for(int i=0;i<2;i++){LinearLayout m=column();m.setPadding(dp(15),dp(15),dp(15),dp(15));m.setBackground(bg(i==0?ACC:PANEL,17));int col=i==0?BG:TEXT;m.addView(text(i==0?"RETIRADAS":"PORTARIA",10,col,true));m.addView(text(i==0?(done("P001")?"00":"01"):(done("E001")?"02":"01"),34,col,true));m.addView(text(i==0?"Pronta para entrega":"Entradas registradas",11,col,false));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);lp.setMargins(0,0,dp(i==0?8:0),0);r.addView(m,lp);}gap(body,22);label(body,"OPERAÇÕES RÁPIDAS");button(body,"Consultar retirada de produto",false,()->show(1));button(body,"Validar ingresso de evento",false,()->show(2));button(body,"Central de gestão",false,()->show(3));gap(body,12);LinearLayout c=card(body,PANEL);c.addView(text("Atividade recente",17,TEXT,true));gap(c,8);c.addView(text("Entrada E002 • registrada no exemplo",13,MUTED,false));if(done("P001"))c.addView(text("Pedido P001 • retirada confirmada",13,ACC,false));if(done("E001"))c.addView(text("Ingresso E001 • entrada confirmada",13,ACC,false));}
+           void operations(boolean event){title(event?"Portaria":"Retiradas",event?"Valide ingressos e registre entradas.":"Confira pedidos antes de entregar produtos.");LinearLayout c=card(body,PANEL);label(c,event?"CÓDIGO DO INGRESSO":"CÓDIGO DO PEDIDO");EditText e=new EditText(this);e.setSingleLine(true);e.setTextColor(TEXT);e.setHintTextColor(MUTED);e.setHint(event?"Ex.: E001":"Ex.: P001");e.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);c.addView(e);button(c,"Consultar código",true,()->{String s=e.getText().toString().trim().toUpperCase(java.util.Locale.ROOT);if(s.equals(event?"E001":"P001")){confirm(event);}else if(event&&s.equals("E002")){new AlertDialog.Builder(this).setTitle("Ingresso já utilizado").setMessage("Entrada registrada neste exemplo.").setPositiveButton("OK",null).show();}else Toast.makeText(this,"Código não encontrado no ambiente de teste",Toast.LENGTH_SHORT).show();});gap(body,8);label(body,"REGISTROS DE DEMONSTRAÇÃO");LinearLayout sample=card(body,PANEL);sample.addView(text(event?"E001  •  Evento de exemplo":"P001  •  Produto de exemplo",16,TEXT,true));gap(sample,6);sample.addView(text(done(event?"E001":"P001")?"Confirmado":event?"Ingresso válido":"Pagamento aprovado",13,ACC,true));button(sample,"Ver detalhes",false,()->confirm(event));}
+           void confirm(boolean event){String key=event?"E001":"P001";if(done(key)){new AlertDialog.Builder(this).setTitle("Operação já registrada").setMessage("O código não pode ser utilizado novamente.").setPositiveButton("OK",null).show();return;}new AlertDialog.Builder(this).setTitle(event?"Confirmar entrada?":"Confirmar retirada?").setMessage(key+"\nRegistro fictício. Nenhuma informação real será alterada.").setNegativeButton("Cancelar",null).setPositiveButton("Confirmar",(d,w)->mark(key)).show();}
+           void management(){title("Gestão","Visão administrativa do centro acadêmico.");if(!director){LinearLayout c=card(body,PANEL);c.addView(text("Acesso da diretoria",18,TEXT,true));c.addView(text("Ative o perfil de diretoria na demonstração para visualizar os indicadores.",14,MUTED,false));button(c,"Ir ao perfil",true,()->show(4));return;}for(String[] v:new String[][]{{"Financeiro","R$ 240,00","Receita fictícia"},{"Pedidos","03","Registros de exemplo"},{"Portaria",done("E001")?"02":"01","Entradas registradas"},{"Produtos","12","Unidades fictícias em estoque"}}){LinearLayout c=card(body,PANEL);label(c,v[0]);c.addView(text(v[1],28,ACC,true));c.addView(text(v[2],13,MUTED,false));}}
+           void profile(){title("Meu acesso","Configurações do ambiente de demonstração.");LinearLayout c=card(body,PANEL);c.addView(text("Equipe CAEPRO",20,TEXT,true));c.addView(text(director?"Perfil de teste: Diretoria":"Perfil de teste: Membro",14,MUTED,false));button(c,director?"Simular acesso de membro":"Simular acesso de diretoria",true,()->{director=!director;db.edit().putBoolean("director",director).apply();show(4);});LinearLayout a=card(body,PANEL);a.addView(text("Dados locais",17,TEXT,true));a.addView(text("Este protótipo funciona offline e não possui login real, câmera ou conexão ao sistema oficial.",13,MUTED,false));button(a,"Restaurar demonstração",false,()->new AlertDialog.Builder(this).setTitle("Restaurar dados de teste?").setNegativeButton("Cancelar",null).setPositiveButton("Restaurar",(d,w)->{db.edit().clear().apply();director=false;show(0);}).show());}
+           @Override public void onBackPressed(){if(tab!=0)show(0);else super.onBackPressed();}
+          }
+          JAVA
+          cat > projeto/AndroidManifest.xml <<'XML'
+          <manifest package="br.caepro.interno" android:versionCode="1" android:versionName="0.1" xmlns:android="http://schemas.android.com/apk/res/android"><uses-sdk android:minSdkVersion="23" android:targetSdkVersion="35"/><application android:label="CAEPRO Interno" android:icon="@drawable/logo" android:theme="@style/AppTheme" android:allowBackup="false" android:supportsRtl="true"><activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application></manifest>
+
+          XML
+          cat > projeto/res/values/styles.xml <<'XML'
+          <resources><style name="AppTheme" parent="android:style/Theme.Material.NoActionBar"><item name="android:fontFamily">sans</item><item name="android:windowLightStatusBar">false</item><item name="android:statusBarColor">#101512</item><item name="android:navigationBarColor">#101512</item><item name="android:windowBackground">#101512</item><item name="android:colorAccent">#D7FF62</item></style></resources>
+
+          XML
+          base64 -d > projeto/res/drawable/logo.png <<'PNG'
+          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
+          SUVORK5CYII=
+          PNG
+      - name: Compilar, assinar e verificar APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd projeto
+          SDK="${ANDROID_HOME:?SDK Android nao encontrado}"
+          BT="$SDK/build-tools/35.0.0"
+          JAR="$SDK/platforms/android-35/android.jar"
+          test -f "$JAR"
+          for tool in aapt2 d8 zipalign apksigner; do test -x "$BT/$tool"; done
+          mkdir -p classes dex
+          printf '\n--- Recursos Android ---\n'
+          "$BT/aapt2" compile --dir res -o recursos.zip
+          "$BT/aapt2" link -I "$JAR" --manifest AndroidManifest.xml -o base.apk recursos.zip
+          printf '\n--- Java ---\n'
+          javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$JAR" -d classes src/br/caepro/interno/MainActivity.java
+          jar cf classes.jar -C classes .
+          printf '\n--- DEX ---\n'
+          "$BT/d8" --min-api 23 --lib "$JAR" --output dex classes.jar
+          zip -q -j base.apk dex/classes.dex
+          printf '\n--- Assinatura de teste ---\n'
+          "$BT/zipalign" -f 4 base.apk aligned.apk
+          keytool -genkeypair -keystore teste.jks -storepass android -keypass android -alias caeproteste -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=CAEPRO Teste' -noprompt
+          "$BT/apksigner" sign --ks teste.jks --ks-key-alias caeproteste --ks-pass pass:android --key-pass pass:android --out CAEPRO-Interno.apk aligned.apk
+          "$BT/apksigner" verify --verbose CAEPRO-Interno.apk
+          "$BT/zipalign" -c 4 CAEPRO-Interno.apk
+          "$BT/aapt2" dump badging CAEPRO-Interno.apk | head -n 8 || true
+          test -s CAEPRO-Interno.apk
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CAEPRO-APK
+          path: projeto/CAEPRO-Interno.apk
+          if-no-files-found: error
